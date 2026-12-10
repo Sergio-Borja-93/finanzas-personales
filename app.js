@@ -37,6 +37,15 @@
     return `${Number(parts[2])}/${Number(parts[1])}/${parts[0]}`;
   }
 
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
+    'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  /** 'YYYY-MM' → 'Diciembre 2026' */
+  function fmtMesNombre(mes) {
+    const [y, m] = String(mes || '').split('-');
+    return MESES[Number(m) - 1] ? `${MESES[Number(m) - 1]} ${y}` : mes;
+  }
+
   function fechaHoy() {
     // NO usar toISOString() → devuelve UTC y a la noche adelanta un día
     const d = new Date();
@@ -218,7 +227,7 @@
 
   function renderDashboard(d) {
     document.getElementById('saldoTotal').textContent = fmtGs(d.saldoTotal);
-    document.getElementById('mesActual').textContent = d.mes;
+    document.getElementById('mesActual').textContent = fmtMesNombre(d.mes);
     document.getElementById('ingresosMes').textContent = fmtGs(d.ingresosMes);
     document.getElementById('gastosMes').textContent = fmtGs(d.gastosMes);
     document.getElementById('balanceMes').textContent = 'Balance: ' + fmtGs(d.balanceMes);
