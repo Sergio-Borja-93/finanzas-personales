@@ -50,6 +50,10 @@ function _respaldoConfigurado(avisar) {
 async function respaldarAhora(manual) {
   await configReady;
   if (!_respaldoConfigurado(manual)) return false;
+  if (!DATA.movimientos.length && !DATA.cuentas.length) {
+    if (manual) toast('No hay datos para respaldar. Primero tocá "Restaurar desde respaldo".', 'error');
+    return false;
+  }
   if (manual) toast('Respaldando...');
   try {
     const r = await fetch(CONFIG.url, {
