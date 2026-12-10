@@ -1,0 +1,9 @@
+{
+  "name": "Finanzas Personales",
+  "short_name": "Finanzas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

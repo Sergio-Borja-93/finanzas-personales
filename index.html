@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finanzas">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Finanzas Personales</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header con saldo total -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-label">Saldo Total</div>
+      <div class="header-saldo" id="saldoTotal">Gs 0</div>
+      <div class="header-mes">
+        <span id="mesActual">—</span>
+        <span class="pill" id="balanceMes">Balance: Gs 0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vistas -->
+  <main id="app">
+
+    <!-- Vista: Dashboard -->
+    <section class="view" id="view-dashboard">
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-label">Ingresos del mes</div>
+          <div class="card-value ingreso" id="ingresosMes">Gs 0</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Gastos del mes</div>
+          <div class="card-value gasto" id="gastosMes">Gs 0</div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Mis cuentas</h3>
+      <div id="listaCuentas" class="cuentas-lista"></div>
+
+      <div id="graficoGastosCat"></div>
+
+      <div id="graficoEvolucion"></div>
+
+      <h3 class="section-title">Ultimos movimientos</h3>
+      <div id="ultimosMovs" class="movs-lista"></div>
+
+      <div id="resumenExtra"></div>
+    </section>
+
+    <!-- Vista: Gastos Fijos -->
+    <section class="view hidden" id="view-gastosfijos">
+      <h2>Gastos fijos</h2>
+      <div class="mes-selector">
+        <input type="month" id="gfMes" onchange="cargarGastosFijos()">
+      </div>
+      <div id="gfResumen" class="gf-resumen"></div>
+      <div id="listaGastosFijos"></div>
+      <button class="btn-secundario" onclick="mostrarModalGastoFijo()">+ Nuevo gasto fijo</button>
+      <button class="btn-secundario" onclick="confirmarCopiarMesAnterior()">↺ Copiar del mes anterior</button>
+    </section>
+
+    <!-- Vista: Cuentas -->
+    <section class="view hidden" id="view-cuentas">
+      <h2>Cuentas</h2>
+      <div id="listaCuentasGestion"></div>
+      <button class="btn-secundario" onclick="mostrarModalCuenta()">+ Nueva cuenta</button>
+    </section>
+
+    <!-- Vista: Categorias -->
+    <section class="view hidden" id="view-categorias">
+      <h2>Categorías</h2>
+      <div class="tabs">
+        <button class="tab activo" data-tab="Gasto" onclick="cambiarTabCategorias('Gasto')">Gastos</button>
+        <button class="tab" data-tab="Ingreso" onclick="cambiarTabCategorias('Ingreso')">Ingresos</button>
+      </div>
+      <div id="listaCategoriasGestion"></div>
+      <button class="btn-secundario" onclick="mostrarModalCategoria()">+ Nueva categoría</button>
+    </section>
+
+    <!-- Vista: Nuevo Movimiento -->
+    <section class="view hidden" id="view-nuevo">
+      <h2>Nuevo movimiento</h2>
+      <div class="tipo-selector">
+        <button class="tipo-btn activo" data-tipo="Gasto">Gasto</button>
+        <button class="tipo-btn" data-tipo="Ingreso">Ingreso</button>
+        <button class="tipo-btn" data-tipo="Transferencia">Transf.</button>
+      </div>
+
+      <form id="formNuevo" onsubmit="return false;">
+        <label>Monto</label>
+        <input type="number" id="mMonto" min="1" step="1" placeholder="0" required>
+
+        <label>Fecha</label>
+        <input type="date" id="mFecha" required>
+
+        <div id="grupoCategoria">
+          <label>Categoria</label>
+          <select id="mCategoria"></select>
+        </div>
+
+        <label id="lblCuentaOrigen">Cuenta</label>
+        <select id="mCuentaOrigen"></select>
+
+        <div id="grupoCuentaDestino" class="hidden">
+          <label>Cuenta destino</label>
+          <select id="mCuentaDestino"></select>
+        </div>
+
+        <label>Descripcion (opcional)</label>
+        <input type="text" id="mDesc" placeholder="Nota">
+
+        <button type="button" class="btn-primary" onclick="guardarMovimiento()">Guardar</button>
+      </form>
+    </section>
+
+    <!-- Vista: Historial -->
+    <section class="view hidden" id="view-historial">
+      <h2>Historial</h2>
+      <div class="filtros">
+        <select id="filtroTipo" onchange="onCambiarTipoFiltro()">
+          <option value="">Todos los tipos</option>
+          <option value="Ingreso">Ingresos</option>
+          <option value="Gasto">Gastos</option>
+          <option value="Transferencia">Transferencias</option>
+        </select>
+        <select id="filtroCuenta" onchange="cargarHistorial()">
+          <option value="">Todas las cuentas</option>
+        </select>
+      </div>
+      <div class="filtros">
+        <select id="filtroCategoria" onchange="cargarHistorial()">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+      <div class="filtros">
+        <input type="text" id="filtroTexto" placeholder="Buscar en descripción..." oninput="onBuscarTexto()">
+        <button type="button" class="btn-limpiar" onclick="limpiarFiltros()">Limpiar</button>
+      </div>
+      <div class="filtros">
+        <input type="date" id="filtroDesde" onchange="cargarHistorial()" title="Desde">
+        <input type="date" id="filtroHasta" onchange="cargarHistorial()" title="Hasta">
+      </div>
+      <div id="historialResumen" class="historial-resumen"></div>
+      <div id="historial" class="movs-lista"></div>
+    </section>
+
+    <!-- Vista: Presupuestos -->
+    <section class="view hidden" id="view-presupuestos">
+      <h2>Presupuestos</h2>
+      <div class="mes-selector">
+        <input type="month" id="presMes" onchange="cargarPresupuestos()">
+      </div>
+      <div id="listaPresupuestos"></div>
+      <button class="btn-secundario" onclick="mostrarModalPresupuesto()">+ Definir presupuesto</button>
+    </section>
+
+    <!-- Vista: Metas -->
+    <section class="view hidden" id="view-metas">
+      <h2>Metas de ahorro</h2>
+      <div id="listaMetas"></div>
+      <button class="btn-secundario" onclick="mostrarModalMeta()">+ Nueva meta</button>
+    </section>
+
+    <!-- Vista: Deudas y Prestamos -->
+    <section class="view hidden" id="view-deudas">
+      <h2>Deudas y prestamos</h2>
+      <div class="tabs">
+        <button class="tab activo" data-tab="deudas" onclick="cambiarTabDeudas('deudas')">Debo</button>
+        <button class="tab" data-tab="prestamos" onclick="cambiarTabDeudas('prestamos')">Me deben</button>
+      </div>
+      <div id="listaDeudas"></div>
+      <button class="btn-secundario" onclick="mostrarModalDeuda()">+ Registrar</button>
+    </section>
+
+    <!-- Vista: Ajustes y respaldo -->
+    <section class="view hidden" id="view-ajustes">
+      <h2>Ajustes y respaldo</h2>
+      <div class="card" id="ajEstado"></div>
+
+      <h3 class="section-title">Respaldo en Google Sheets</h3>
+      <form onsubmit="return false;">
+        <label>URL del respaldo</label>
+        <input type="url" id="ajUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        <label>Clave</label>
+        <input type="password" id="ajToken" placeholder="Clave del respaldo" autocomplete="off">
+        <button type="button" class="btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
+      </form>
+      <button class="btn-secundario" onclick="respaldarAhora(true)">⬆ Respaldar ahora</button>
+      <button class="btn-secundario" onclick="restaurarDesdeRespaldo()">⬇ Restaurar desde respaldo</button>
+
+      <h3 class="section-title">Archivo</h3>
+      <button class="btn-secundario" onclick="exportarArchivo()">Exportar archivo (.json)</button>
+      <button class="btn-secundario" onclick="document.getElementById('ajArchivo').click()">Importar archivo (.json)</button>
+      <input type="file" id="ajArchivo" accept=".json,application/json" class="hidden" onchange="importarArchivo(this)">
+    </section>
+
+  </main>
+
+  <!-- Nav inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn activo" data-view="dashboard"><span>🏠</span><small>Inicio</small></button>
+    <button class="nav-btn" data-view="historial"><span>📋</span><small>Historial</small></button>
+    <button class="nav-btn nav-fab" data-view="nuevo"><span>+</span></button>
+    <button class="nav-btn" data-view="presupuestos"><span>📊</span><small>Presup.</small></button>
+    <button class="nav-btn" id="btnMas" onclick="toggleMenuMas()"><span>⋯</span><small>Más</small></button>
+  </nav>
+
+  <!-- Menu Mas (bottom sheet) -->
+  <div id="menuMas" class="menu-mas hidden" onclick="toggleMenuMas(event)">
+    <div class="menu-mas-content" onclick="event.stopPropagation()">
+      <div class="menu-mas-handle"></div>
+      <h3>Más opciones</h3>
+      <div class="menu-mas-grid">
+        <button class="menu-mas-item" onclick="irA('metas')">
+          <span>🎯</span><small>Metas</small>
+        </button>
+        <button class="menu-mas-item" onclick="irA('deudas')">
+          <span>💸</span><small>Deudas / Préstamos</small>
+        </button>
+        <button class="menu-mas-item" onclick="irA('gastosfijos')">
+          <span>🧾</span><small>Gastos fijos</small>
+        </button>
+        <button class="menu-mas-item" onclick="irA('cuentas')">
+          <span>🏦</span><small>Cuentas</small>
+        </button>
+        <button class="menu-mas-item" onclick="irA('categorias')">
+          <span>🏷️</span><small>Categorías</small>
+        </button>
+        <button class="menu-mas-item" onclick="irA('ajustes')">
+          <span>⚙️</span><small>Ajustes y respaldo</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal generico -->
+  <div id="modal" class="modal hidden" onclick="cerrarModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast de mensajes -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="db.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="ajustes.js"></script>
+</body>
+</html>
