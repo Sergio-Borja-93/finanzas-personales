@@ -399,7 +399,13 @@
     google.script.run
       .withSuccessHandler(res => {
         if (res.ok) {
-          toast('Movimiento guardado', 'ok');
+          const cat = CATEGORIAS.find(c => c.id === datos.categoria);
+          const cta = id => (CUENTAS.find(c => c.id === id) || {}).nombre || '';
+          const detalle = datos.tipo === 'Transferencia'
+            ? `${fmtGs(datos.monto)} · ${cta(datos.cuentaOrigen)} → ${cta(datos.cuentaDestino)}`
+            : `${fmtGs(datos.monto)}${cat ? ' · ' + cat.icono + ' ' + cat.nombre : ''}`;
+          const titulo = { Gasto: 'Gasto guardado', Ingreso: 'Ingreso guardado', Transferencia: 'Transferencia guardada' }[datos.tipo];
+          avisoGuardado(titulo, detalle);
           cambiarVista('dashboard');
         } else {
           toast(res.error, 'error');
@@ -782,7 +788,7 @@
     google.script.run
       .withSuccessHandler(res => {
         if (res.ok) {
-          toast('Registrado', 'ok');
+          avisoGuardado(tab === 'deudas' ? 'Pago registrado' : 'Cobro registrado', fmtGs(datos.monto));
           cerrarModal();
           cargarDeudasPrestamos();
         } else {
@@ -1021,7 +1027,7 @@
     google.script.run
       .withSuccessHandler(res => {
         if (res.ok) {
-          toast('Pagado registrado', 'ok');
+          avisoGuardado('Gasto fijo pagado', fmtGs(datos.monto));
           cerrarModal();
           cargarGastosFijos();
         } else toast(res.error, 'error');
