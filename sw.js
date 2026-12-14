@@ -1,6 +1,6 @@
 // Cache para abrir al instante y funcionar sin internet. Subí la versión al publicar cambios.
-const V = "finanzas-v5";
-const FILES = ["./", "index.html", "styles.css", "db.js", "api.js", "app.js", "ajustes.js", "feedback.js", "manifest.json", "icon.png"];
+const V = "finanzas-v6";
+const FILES = ["./", "index.html", "styles.css", "db.js", "api.js", "app.js", "ajustes.js", "feedback.js", "montos.js", "manifest.json", "icon.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
